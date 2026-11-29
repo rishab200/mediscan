@@ -1,0 +1,9 @@
+.env
+.venv
+.vite
+frontend/node_modules
+frontend/dist
+frontend/*.log
+health_analyser/__pycache__
+health_analyser/*.log
+tools

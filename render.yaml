@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: mediscan-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: google_api
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PINECONE_API_KEY
+        sync: false

@@ -1,0 +1,10 @@
+.env
+.venv/
+frontend/node_modules/
+frontend/dist/
+.vite/
+__pycache__/
+*.py[cod]
+*.log
+medi.db
+health_analyser/medi.db
