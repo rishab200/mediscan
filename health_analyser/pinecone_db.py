@@ -5,7 +5,7 @@ if not PINECONE_API_KEY:
     raise RuntimeError("Missing PINECONE_API_KEY in .env")
 
 pc = Pinecone(api_key=PINECONE_API_KEY)
-index_name = "rag-docs-v2"
+index_name = "rag-docs-v3"
 
 indexes = pc.list_indexes()
 if hasattr(indexes, "names"):
@@ -16,7 +16,7 @@ else:
 if index_name not in existing_names:
     pc.create_index(
         name=index_name,
-        dimension=3072,
+        dimension=384,
         metric="cosine",
         spec=ServerlessSpec(cloud="aws", region="us-east-1")
     )

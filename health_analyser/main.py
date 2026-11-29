@@ -8,18 +8,18 @@ from fastapi import Depends, FastAPI, UploadFile, File
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
-from google import genai
+from groq import Groq
+import os
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
-from google.genai import errors
 import pymupdf
 from PIL import Image
 import pytesseract
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from auth import hash_password, verify_password, create_access_token
-from config import GOOGLE_API_KEY, TESSERACT_CMD
+from config import GROQ_API_KEY, TESSERACT_CMD
 from database import Base, engine, get_db
 from models import User, ChatMessage
 from schemas import UserCreate, UserLogin
@@ -46,7 +46,7 @@ app.add_middleware(
 
 pytesseract.pytesseract.tesseract_cmd = TESSERACT_CMD
 
-client = genai.Client(api_key=GOOGLE_API_KEY) if GOOGLE_API_KEY else None
+groq_client = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
 
 
 
@@ -99,23 +99,28 @@ def extract_text_from_image(image_bytes: bytes) -> str:
     return pytesseract.image_to_string(image).strip()
 
 def get_llm_response(prompt: str) -> str:
-    if not client:
-        return "Error: Missing google_api in .env"
+    if not groq_client:
+        return "Error: Missing GROQ_API_KEY in .env"
 
     try:
-        response = client.models.generate_content(
-            model="gemini-flash-latest", 
-            contents=prompt,
+        response = groq_client.chat.completions.create(
+            model="openai/gpt-oss-120b",
+            messages=[
+                {
+                    "role": "system",
+                    "content": "Return only valid JSON.",
+                },
+                {
+                    "role": "user",
+                    "content": prompt,
+                },
+            ],
+            temperature=0.2,
         )
-        return response.text
+        return response.choices[0].message.content or ""
 
-    except errors.ClientError as e:
-        if e.code == 429:
-            return "Error: Gemini quota exceeded for this API key/project. Enable billing, wait for quota reset, or use a different key."
-        return f"Error: Gemini request failed: {e}"
     except Exception as e:
         return f"Error: {str(e)}"
-
 
 def parse_llm_json(text: str) -> tuple[dict | None, str | None]:
     cleaned = text.strip()

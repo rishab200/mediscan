@@ -6,7 +6,7 @@ services:
     dockerContext: .
     healthCheckPath: /
     envVars:
-      - key: google_api
+      - key: GROQ_API_KEY
         sync: false
       - key: SECRET_KEY
         generateValue: true

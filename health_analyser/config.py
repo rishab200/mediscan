@@ -12,7 +12,7 @@ if DOTENV_PATH.exists():
 else:
     load_dotenv()
 
-GOOGLE_API_KEY = os.getenv("google_api")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 PINECONE_API_KEY = os.getenv("PINECONE_API_KEY")
 SECRET_KEY = os.getenv("SECRET_KEY", "change-me")
 

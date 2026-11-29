@@ -16,8 +16,10 @@ TESSERACT_CMD=/usr/bin/tesseract
 Set this environment variable on your hosting provider:
 
 ```env
-google_api=your_google_api_key
+GROQ_API_KEY=your_groq_api_key
 ```
+
+Embeddings are generated locally with FastEmbed and stored in the `rag-docs-v3` Pinecone index.
 
 For Render/Railway/Fly.io, deploy the repository root as a Docker service. The container starts:
 
@@ -44,8 +46,10 @@ Deploy the `frontend` folder to Vercel or Netlify.
 Set this environment variable in the frontend hosting dashboard:
 
 ```env
-VITE_API_URL=https://your-backend-url/analyse
+VITE_API_URL=https://your-backend-url
 ```
+
+The frontend appends `/api`, `/analyse`, `/chat`, `/signup`, and `/login` to this base URL.
 
 Build command:
 
